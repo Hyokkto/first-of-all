@@ -1,0 +1,7 @@
+2025-07-03 23:30:55.839 [main] INFO  com.quanxiaoha.weblog.web.WeblogWebApplicationTests - Starting WeblogWebApplicationTests using Java 1.8.0_432 on Menace with PID 41616 (started by 86135 in E:\weblog\weblog-springboot\weblog-web)
+2025-07-03 23:30:55.840 [main] INFO  com.quanxiaoha.weblog.web.WeblogWebApplicationTests - The following profiles are active: prod
+2025-07-03 23:30:57.015 [main] INFO  com.quanxiaoha.weblog.web.WeblogWebApplicationTests - Started WeblogWebApplicationTests in 1.552 seconds (JVM running for 2.43)
+2025-07-03 23:30:57.192 [main] INFO  com.quanxiaoha.weblog.web.WeblogWebApplicationTests - 这是一行 Info 级别日志
+2025-07-03 23:30:57.193 [main] WARN  com.quanxiaoha.weblog.web.WeblogWebApplicationTests - 这是一行 Warn 级别日志
+2025-07-03 23:30:57.205 [main] ERROR com.quanxiaoha.weblog.web.WeblogWebApplicationTests - 这是一行 Error 级别日志
+2025-07-03 23:30:57.205 [main] INFO  com.quanxiaoha.weblog.web.WeblogWebApplicationTests - 这是一行带有占位符日志，作者：犬小哈
