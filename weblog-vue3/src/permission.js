@@ -1,5 +1,5 @@
 import router from '@/router/index'
-import { getToken } from '@/composables/auth'
+import { getToken } from '@/composables/cookie'
 import { showMessage , showPageLoading , hidePageLoading } from '@/composables/util'
 
 
@@ -9,9 +9,9 @@ router.beforeEach((to, from, next) => {
     // 展示页面加载 Loading
     showPageLoading()
     let token = getToken()
-      //若用户想访问后台（以/admin为前缀路由）
+      
     if(!token && to.path.startsWith('/admin')){
-        
+        //若用户想访问后台（以/admin为前缀路由）
         //未登录，则强制跳转登录页
         showMessage('请先登录', 'warning')
         next({path:'/login'})

@@ -26,7 +26,7 @@ public class Knife4jAdminConfig {
                 .groupName("Admin后台接口")
                 .select()
                 //这里指定Controller扫描包路径
-                .apis(RequestHandlerSelectors.basePackage("conm.quanxiaoha.weblog.admin.controller"))
+                .apis(RequestHandlerSelectors.basePackage("com.quanxiaoha.weblog.admin.controller"))
                 .paths(PathSelectors.any())
                 .build();
         return docket;
