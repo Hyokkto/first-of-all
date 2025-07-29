@@ -2,6 +2,7 @@ package com.quanxiaoha.weblog.common.domain.mapper;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.quanxiaoha.weblog.common.domain.dos.TagDO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.models.Tag;
@@ -41,5 +42,15 @@ public interface TagMapper extends BaseMapper<TagDO> {
 
             return selectList(wrapper);
         }
+
+    /**
+     * 根据标签 ID 批量查询
+     * @param tagIds
+     * @return
+     */
+    default List<TagDO> selectByIds(List<Long> tagIds) {
+        return selectList(Wrappers.<TagDO>lambdaQuery()
+                .in(TagDO::getId, tagIds));
+    }
 
 }

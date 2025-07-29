@@ -1,8 +1,7 @@
 <template>
-    <!-- 通过 flex 指定水平布局 -->
-    <!-- 设置背景色为白色、高度为 64px，padding-right 为 4， border-bottom 为 slate 100 -->
     <!-- 固钉组件，通过设置 offset 属性来改变吸顶距离，默认值为 0。 -->
     <el-affix :offset="0">
+        <!-- 设置背景色为白色、高度为 64px，padding-right 为 4， border-bottom 为 slate 100 -->
         <div class="bg-white h-[64px] flex pr-4 border-b border-slate-100">
             <!-- 左边栏收缩、展开 -->
             <div class="w-[42px] h-[64px] cursor-pointer flex items-center justify-center text-gray-700 hover:bg-gray-200"
@@ -13,7 +12,7 @@
                 </el-icon>
             </div>
 
-            <!-- 右边容器，通过 ml-auto 让其在父容器的右边 -->
+            <!-- 右边容器 -->
             <div class="ml-auto flex">
                 <!-- 点击刷新页面 -->
                 <el-tooltip class="box-item" effect="dark" content="刷新" placement="bottom">
@@ -24,6 +23,18 @@
                         </el-icon>
                     </div>
                 </el-tooltip>
+
+                <!-- 点击跳转前台首页 -->
+                <el-tooltip class="box-item" effect="dark" content="跳转前台" placement="bottom">
+                    <div class="w-[42px] h-[64px] cursor-pointer flex items-center justify-center text-gray-700 hover:bg-gray-200"
+                        @click="router.push('/')">
+                        <el-icon>
+                            <Monitor />
+                        </el-icon>
+                    </div>
+                </el-tooltip>
+
+
                 <!-- 点击全屏展示 -->
                 <el-tooltip class="box-item" effect="dark" content="全屏" placement="bottom">
                     <div class="w-[42px] h-[64px] cursor-pointer flex items-center justify-center text-gray-700 mr-2 hover:bg-gray-200"
@@ -57,121 +68,74 @@
         </div>
 
         <!-- 修改密码 -->
-        <!-- 
-    <el-dialog v-model="dialogVisible" title="修改密码" width="40%" :draggable ="true" :close-on-click-modal="false" :close-on-press-escape="false">
-        <el-form ref="formRef" :rules="rules" :model="form">
-                    <el-form-item label="用户名" prop="username" label-width="120px">
-                        
-                        <el-input size="large" v-model="form.username" placeholder="请输入用户名" clearable disabled />
-                    </el-form-item>
-                    <el-form-item label="密码" prop="password" label-width="120px">
-                        <el-input size="large" type="password" v-model="form.password" placeholder="请输入密码"
-                             clearable show-password />
-                    </el-form-item>
-                    <el-form-item label="确认密码" prop="rePassword" label-width="120px">
-                        <el-input size="large" type="password" v-model="form.rePassword" placeholder="请确认密码"
-                             clearable show-password />
-                    </el-form-item>
-                </el-form>
-        <template #footer>
-            <span class="dialog-footer">
-                <el-button @click="dialogVisible = false">取消</el-button>
-                <el-button type="primary" @click="onSubmit">
-                    提交
-                </el-button>
-            </span>
-        </template>
-    </el-dialog>
-    -->
-        <FormDialog ref="passwordDialogRef" title="修改密码" destroyOnClose @submit="onSubmit">
+        <FormDialog ref="formDialogRef" title="修改密码" destroyOnClose @submit="onSubmit">
             <el-form ref="formRef" :rules="rules" :model="form">
-                <el-form-item label="用户名" prop="username" label-width="120px">
-                    <el-input size="large" v-model="form.username" placeholder="请输入用户名" clearable disabled />
+                <el-form-item label="用户名" prop="username" label-width="120px" size="large">
+                    <!-- 输入框组件 -->
+                    <el-input v-model="form.username" placeholder="请输入用户名" clearable disabled />
                 </el-form-item>
-                <el-form-item label="密码" prop="password" label-width="120px">
-                    <el-input size="large" type="password" v-model="form.password" placeholder="请输入密码" clearable
-                        show-password />
+                <el-form-item label="新密码" prop="password" label-width="120px" size="large">
+                    <el-input type="password" v-model="form.password" placeholder="请输入新密码" clearable show-password />
                 </el-form-item>
-                <el-form-item label="确认密码" prop="rePassword" label-width="120px">
-                    <el-input size="large" type="password" v-model="form.rePassword" placeholder="请确认密码" clearable
-                        show-password />
+                <el-form-item label="确认新密码" prop="rePassword" label-width="120px" size="large">
+                    <el-input type="password" v-model="form.rePassword" placeholder="请确认新密码" clearable show-password />
                 </el-form-item>
             </el-form>
         </FormDialog>
     </el-affix>
 </template>
 
-
 <script setup>
-import { useMenuStore } from '@/stores/menu'
-import { useFullscreen } from '@vueuse/core'
-import { useUserStore, updateAdminPassword } from '@/stores/user'
-import { useRouter } from 'vue-router'
-import { showModel, showMessage } from '@/composables/util'
 import { ref, reactive, watch } from 'vue'
+import { useMenuStore } from '@/stores/menu'
+import { useUserStore } from '@/stores/user'
+import { useFullscreen } from '@vueuse/core'
+import { updateAdminPassword } from '@/api/admin/user'
+import { showMessage, showModel } from '@/composables/util'
+import { useRouter } from 'vue-router'
 import FormDialog from '@/components/FormDialog.vue'
-
-
-// 引入了用户 Store
-const userStore = useUserStore()
 
 const router = useRouter()
 
 // isFullscreen 表示当前是否处于全屏；toggle 用于动态切换全屏、非全屏
 const { isFullscreen, toggle } = useFullscreen()
 
-// 引入了菜单 store
+// 引入了菜单 Store
 const menuStore = useMenuStore()
+// 引入了用户 Store
+const userStore = useUserStore()
 
 // icon 点击事件
 const handleMenuWidth = () => {
-    // 动态设置菜单的宽度大小
     menuStore.handleMenuWidth()
 }
+
 // 刷新页面
 const handleRefresh = () => location.reload()
 
-// 退出登录
-function logout() {
-    showModel('是否确认要退出登录？')
-        .then(() => {
-            userStore.logout()
-            showMessage('退出登录成功！')
-            // 跳转登录页
-            router.push('/login')
-        })
-        .catch((err) => {
-            // 用户点击取消时，err 通常为 'cancel'，可以忽略
-            if (err !== 'cancel') {
-                console.error(err)
-            }
-        })
-}
-
 // 对话框是否显示
-//const dialogVisible = ref(false)
-// // 下拉菜单事件处理
-// const handleCommand = (command) => {
-//     // 更新密码
-//     if (command == 'updatePassword') {
-//         // 显示修改密码对话框
-//         dialogVisible.value = true
-//     } else if (command == 'logout') { // 退出登录
-//         logout()
+const formDialogRef = ref(false)
 
-//     }
-// }
-
-const passwordDialogRef = ref(null)
-
+// 下拉菜单事件处理
 const handleCommand = (command) => {
+    // 更新密码
     if (command == 'updatePassword') {
-        passwordDialogRef.value.open()
-    } else if (command == 'logout') {
+        // 显示修改密码对话框
+        formDialogRef.value.open()
+    } else if (command == 'logout') { // 退出登录
         logout()
     }
 }
 
+// 退出登录
+function logout() {
+    showModel('是否确认要退出登录？').then(() => {
+        userStore.logout()
+        showMessage('退出登录成功！')
+        // 跳转登录页
+        router.push('/login')
+    })
+}
 
 // 表单引用
 const formRef = ref(null)
@@ -182,6 +146,17 @@ const form = reactive({
     password: '',
     rePassword: ''
 })
+
+// 监听Pinia store中的某个值的变化
+watch(() => userStore.userInfo.username, (newValue, oldValue) => {
+    // 在这里处理变化后的值
+    console.log('新值:', newValue);
+    console.log('旧值:', oldValue);
+
+    // 可以在这里执行任何你需要的逻辑
+    // 重新将新的值，设置会 form 对象中
+    form.username = newValue
+});
 
 // 规则校验
 const rules = {
@@ -208,80 +183,42 @@ const rules = {
     ]
 }
 
-// const onSubmit = () => {
-//                 // 先验证 form 表单字段
-//                 formRef.value.validate((valid) => {
-//                     if (!valid) {
-//                         console.log('表单验证不通过')
-//                         return false
-//                     }
-
-//                     if (form.password != form.rePassword) {
-//                         showMessage('两次密码输入不一致，请检查！', 'warning')
-//                         return
-//                     }
-
-//                     // 调用修改用户密码接口
-//                     updateAdminPassword(form).then((res) => {
-//                         console.log(res)
-//                         // 判断是否成功
-//                         if (res.success == true) {
-//                             showMessage('密码重置成功，请重新登录！')
-//                             // 退出登录
-//                             userStore.logout()
-
-//                             // 隐藏对话框
-//                             dialogVisible.value = false
-
-//                             // 跳转登录页
-//                             router.push('/login')
-//                         } else {
-//                             // 获取服务端返回的错误消息
-//                             let message = res.message
-//                             // 提示消息
-//                             showMessage(message, 'error')
-//                         }
-//                     })
-//                 })
-// }
-
-
 const onSubmit = () => {
+    // 先验证 form 表单字段
     formRef.value.validate((valid) => {
-        if (!valid) return
+        if (!valid) {
+            console.log('表单验证不通过')
+            return false
+        }
 
-        if (form.password !== form.rePassword) {
+        if (form.password != form.rePassword) {
             showMessage('两次密码输入不一致，请检查！', 'warning')
             return
         }
 
-        passwordDialogRef.value.showBtnLoading()
-
+        formDialogRef.value.showBtnLoading()
+        // 调用修改用户密码接口
         updateAdminPassword(form).then((res) => {
-            if (res.success) {
+            console.log(res)
+            // 判断是否成功
+            if (res.success == true) {
                 showMessage('密码重置成功，请重新登录！')
+                // 退出登录
                 userStore.logout()
-                passwordDialogRef.value.close()
+
+                // 隐藏对话框
+                formDialogRef.value.close()
+
+                // 跳转登录页
                 router.push('/login')
             } else {
-                showMessage(res.message, 'error')
+                // 获取服务端返回的错误消息
+                let message = res.message
+                // 提示消息
+                showMessage(message, 'error')
             }
-        }).finally(() => {
-            passwordDialogRef.value.closeBtnLoading()
-        })
+        }).finally(() => formDialogRef.value.closeBtnLoading())
     })
 }
-
-// 监听 Pinia store 中的某个值的变化
-watch(() => userStore.userInfo.username, (newValue, oldValue) => {
-    // 在这里处理变化后的值
-    console.log('新值:', newValue);
-    console.log('旧值:', oldValue);
-
-    // 可以在这里执行任何你需要的逻辑
-    // 重新将新的值，设置会 form 对象中
-    form.username = newValue
-});
-
 
 </script>

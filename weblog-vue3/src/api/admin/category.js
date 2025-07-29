@@ -4,6 +4,7 @@ import axios from "@/axios";
 export function getCategoryPageList(data) {
     return axios.post("/admin/category/list", data)
 }
+
 // 添加分类
 export function addCategory(data) {
     return axios.post("/admin/category/add", data)
@@ -18,4 +19,3 @@ export function deleteCategory(id) {
 export function getCategorySelectList() {
     return axios.post("/admin/category/select/list")
 }
-// 获取文章详情

@@ -1,13 +1,14 @@
 <template>
     <!-- 左边：标签导航栏 -->
-    <div class="fixed top-[64px] h-[44px] px-2 right-0 z-50 flex items-center bg-white transition-all duration-300 shadow" :style="{left: menuStore.menuWidth}">        
-       <el-tabs v-model="activeTab" type="card" class="demo-tabs" @tab-remove="removeTab" @tab-change="tabChange" style="min-width: 10px;">
+    <div class="fixed top-[64px] h-[44px] px-2 right-0 z-50 flex items-center bg-white transition-all duration-300 shadow" :style="{left: menuStore.menuWidth}">
+        <el-tabs v-model="activeTab" type="card" class="demo-tabs" @tab-remove="removeTab" @tab-change="tabChange" style="min-width: 10px;">
             <el-tab-pane v-for="item in tabList" :key="item.path" :label="item.title" :name="item.path" :closable="item.path != '/admin/index'">
             </el-tab-pane>
         </el-tabs>
+
         <!-- 右侧下拉菜单 -->
         <span class="ml-auto flex items-center justify-center h-[32px] w-[32px]">
-           <el-dropdown @command="handleCloseTab">
+            <el-dropdown @command="handleCloseTab">
                 <span class="el-dropdown-link">
                     <el-icon>
                         <arrow-down />
@@ -30,7 +31,6 @@ import { useTabList } from '@/composables/useTagList.js'
 
 const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = useTabList()
 </script>
-
 
 <style>
 .el-tabs__item {
@@ -93,5 +93,3 @@ const { menuStore, activeTab, tabList, tabChange, removeTab, handleCloseTab } = 
 }
 
 </style>
-
-

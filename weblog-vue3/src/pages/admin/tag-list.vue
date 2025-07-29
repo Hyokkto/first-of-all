@@ -10,9 +10,8 @@
                 <el-text>创建日期</el-text>
                 <div class="ml-3 w-30 mr-5">
                     <!-- 日期选择组件（区间选择） -->
-                    <el-date-picker style="top: 3px" v-model="pickDate" type="daterange" range-separator="至"
-                        start-placeholder="开始时间" end-placeholder="结束时间" :shortcuts="shortcuts" size="default"
-                        @change="datepickerChange" />
+                    <el-date-picker v-model="pickDate" type="daterange" range-separator="至" start-placeholder="开始时间"
+                        end-placeholder="结束时间" size="default" :shortcuts="shortcuts" @change="datepickerChange" />
                 </div>
 
                 <el-button type="primary" class="ml-3" :icon="Search" @click="getTableData">查询</el-button>
@@ -49,53 +48,45 @@
                     </template>
                 </el-table-column>
             </el-table>
+
+            <!-- 分页 -->
             <div class="mt-10 flex justify-center">
                 <el-pagination v-model:current-page="current" v-model:page-size="size" :page-sizes="[10, 20, 50]"
                     :small="false" :background="true" layout="total, sizes, prev, pager, next, jumper" :total="total"
                     @size-change="handleSizeChange" @current-change="getTableData" />
             </div>
+
         </el-card>
+
         <!-- 添加标签 -->
         <FormDialog ref="formDialogRef" title="添加文章标签" destroyOnClose @submit="onSubmit">
-            <el-form ref="formRef"  :model="form">
-                <el-form-item  prop="name"  >
-                    <el-tag v-for="tag in dynamicTags" :key="tag" closable :disable-transitions="false"
+            <el-form ref="formRef" :model="form">
+                <el-form-item prop="name">
+                    <el-tag v-for="tag in dynamicTags" :key="tag" class="mx-1" closable :disable-transitions="false"
                         @close="handleClose(tag)">
                         {{ tag }}
                     </el-tag>
                     <span class="w-20">
-                    <el-input v-if="inputVisible" ref="InputRef" v-model="inputValue" class="w-20" size="small"
+                        <el-input v-if="inputVisible" ref="InputRef" v-model="inputValue" class="ml-1 w-20" size="small"
                         @keyup.enter="handleInputConfirm" @blur="handleInputConfirm" />
-                    <el-button v-else class="button-new-tag" size="small" @click="showInput">
+                    <el-button v-else class="button-new-tag ml-1" size="small" @click="showInput">
                         + 新增标签
                     </el-button>
                     </span>
                 </el-form-item>
             </el-form>
         </FormDialog>
+
     </div>
 </template>
 
 <script setup>
-// 引入所需图标
 import { Search, RefreshRight } from '@element-plus/icons-vue'
 import { ref, reactive, nextTick } from 'vue'
-import { getTagPageList, addTag, deleteTag  } from '@/api/admin/tag'
+import { getTagPageList, addTag, deleteTag } from '@/api/admin/tag'
+import moment from 'moment'
 import { showMessage, showModel } from '@/composables/util'
 import FormDialog from '@/components/FormDialog.vue'
-import moment from 'moment'
-
-// 表格加载 Loading
-const tableLoading = ref(false)
-
-// 表格数据
-const tableData = ref([])
-// 当前页码，给了一个默认值 1
-const current = ref(1)
-// 总数据量，给了个默认值 0
-const total = ref(0)
-// 每页显示的数据量，给了个默认值 10
-const size = ref(10)
 
 // 分页查询的标签名称
 const searchTagName = ref('')
@@ -106,8 +97,79 @@ const pickDate = ref('')
 const startDate = reactive({})
 const endDate = reactive({})
 
- // 每页展示数量变更事件
+// 监听日期组件改变事件，并将开始结束时间设置到变量中
+const datepickerChange = (e) => {
+    startDate.value = moment(e[0]).format('YYYY-MM-DD')
+    endDate.value = moment(e[1]).format('YYYY-MM-DD')
+
+    console.log('开始时间：' + startDate.value + ', 结束时间：' + endDate.value)
+}
+
+const shortcuts = [
+    {
+        text: '最近一周',
+        value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+            return [start, end]
+        },
+    },
+    {
+        text: '最近一个月',
+        value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
+            return [start, end]
+        },
+    },
+    {
+        text: '最近三个月',
+        value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
+            return [start, end]
+        },
+    },
+]
+
+// 表格加载 Loading
+const tableLoading = ref(false)
+// 表格数据
+const tableData = ref([])
+// 当前页码，给了一个默认值 1
+const current = ref(1)
+// 总数据量，给了个默认值 0
+const total = ref(0)
+// 每页显示的数据量，给了个默认值 10
+const size = ref(10)
+
+
+// 获取分页数据
+function getTableData() {
+    // 显示表格 loading
+    tableLoading.value = true
+    // 调用后台分页接口，并传入所需参数
+
+    getTagPageList({ current: current.value, size: size.value, startDate: startDate.value, endDate: endDate.value, name: searchTagName.value })
+        .then((res) => {
+            if (res.success == true) {
+
+                tableData.value = res.data
+                current.value = res.current
+                size.value = res.size
+                total.value = res.total
+            }
+        })
+        .finally(() => tableLoading.value = false) // 隐藏表格 loading
+}
+getTableData()
+
+// 每页展示数量变更事件
 const handleSizeChange = (chooseSize) => {
+    console.log('选择的页码' + chooseSize)
     size.value = chooseSize
     getTableData()
 }
@@ -120,69 +182,7 @@ const reset = () => {
     endDate.value = null
 }
 
-// 获取分页数据
-function getTableData() {
-    // 显示表格 loading
-    tableLoading.value = true
-    // 调用后台分页接口，并传入所需参数
-    getTagPageList({current: current.value, size: size.value, startDate: startDate.value, endDate: endDate.value, name: searchTagName.value})
-    .then((res) => {
-        if (res.success == true) {
-            tableData.value = res.data
-            current.value = res.current
-            size.value = res.size
-            total.value = res.total
-        }
-    })
-     .finally(() => tableLoading.value = false) // 隐藏表格 loading
-}
-getTableData()
-
-
-// 监听日期组件改变事件，并将开始结束时间设置到变量中
-const datepickerChange = (e) => {
-    startDate.value = moment(e[0]).format('YYYY-MM-DD')
-    endDate.value = moment(e[1]).format('YYYY-MM-DD')
-
-    console.log('开始时间：' + startDate.value + ', 结束时间：' + endDate.value)
-}
-
-  const shortcuts = [
-                {
-                    text: '最近一周',
-                    value: () => {
-                        const end = new Date()
-                        const start = new Date()
-                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
-                        return [start, end]
-                    },
-                },
-                {
-                    text: '最近一个月',
-                    value: () => {
-                        const end = new Date()
-                        const start = new Date()
-                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-                        return [start, end]
-                    },
-                },
-                {
-                    text: '最近三个月',
-                    value: () => {
-                        const end = new Date()
-                        const start = new Date()
-                        start.setTime(start.getTime() - 3600 * 1000 * 24 * 90)
-                        return [start, end]
-                    },
-                },
-            ]
-
-            
-
-
-
 // 对话框是否显示
-// const dialogVisible = ref(false)
 const formDialogRef = ref(null)
 
 // 新增分类按钮点击事件
@@ -190,14 +190,15 @@ const addCategoryBtnClick = () => {
     formDialogRef.value.open()
 }
 
+
 // 表单引用
 const formRef = ref(null)
 
 // 添加文章分类表单对象
- const form = reactive({
-     tags: []
- })
-                
+const form = reactive({
+    tags: []
+})
+
 
 const onSubmit = () => {
     // 先验证 form 表单字段
@@ -222,13 +223,12 @@ const onSubmit = () => {
                 showMessage(message, 'error')
             }
         }).finally(() => formDialogRef.value.closeBtnLoading()) // 隐藏提交按钮 loading
-
     })
 }
 
-//删除标签
+// 删除标签
 const deleteTagSubmit = (row) => {
-    console.log(row.id)
+    console.log(row)
     showModel('是否确定要删除该标签？').then(() => {
         deleteTag(row.id).then((res) => {
             if (res.success == true) {
@@ -247,15 +247,14 @@ const deleteTagSubmit = (row) => {
     })
 }
 
-
-//标签输入框值
+// 标签输入框值
 const inputValue = ref('')
-//已输入的标签数组
+// 已输入的标签数组
 const dynamicTags = ref([])
-//标签输入框是否显示
+// 标签输入框是否显示
 const inputVisible = ref(false)
-//标签输入框的引用
-const InputRef = ref(' ')
+// 标签输入框的引用
+const InputRef = ref('')
 
 const handleClose = (tag) => {
   dynamicTags.value.splice(dynamicTags.value.indexOf(tag), 1)

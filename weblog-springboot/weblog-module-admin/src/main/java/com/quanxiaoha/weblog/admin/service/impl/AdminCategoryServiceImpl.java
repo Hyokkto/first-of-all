@@ -100,17 +100,6 @@ public class AdminCategoryServiceImpl implements AdminCategoryService {
     }
 
     @Override
-    public Response deleteCategory(DeleteCategoryReqVO deleteCategoryReqVO) {
-        // 分类 ID
-        Long categoryId = deleteCategoryReqVO.getId();
-
-        // 根据分类ID删除
-        int count = categoryMapper.deleteById(categoryId);
-
-        return count == 1 ? Response.success() : Response.fail("要删除的分类不存在或已被删除");
-    }
-
-    @Override
     public Response findCategorySelectList() {
         // 查询所有分类
         List<CategoryDO> categoryDOS = categoryMapper.selectList(null);
