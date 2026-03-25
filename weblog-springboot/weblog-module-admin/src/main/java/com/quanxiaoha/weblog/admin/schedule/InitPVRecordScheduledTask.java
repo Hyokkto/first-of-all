@@ -1,5 +1,6 @@
 package com.quanxiaoha.weblog.admin.schedule;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.quanxiaoha.weblog.common.domain.dos.StatisticsArticlePVDO;
 import com.quanxiaoha.weblog.common.domain.mapper.StatisticsArticlePVMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -17,26 +18,34 @@ public class InitPVRecordScheduledTask {
     @Autowired
     private StatisticsArticlePVMapper articlePVMapper;
 
-    @Scheduled(cron = "0 0 23 * * ?") // 每天晚间 23 点执行
+    @Scheduled(cron = "0 0 23 * * ?")
+    //@Scheduled(cron = "*/1 * * * * ?") // 测试用：每分钟执行一次
     public void execute() {
-        // 定时任务执行的业务逻辑
         log.info("==> 开始执行初始化明日 PV 访问量记录定时任务");
-
-        // 当日日期
-        LocalDate currDate = LocalDate.now();
-
-        // 明日
-        LocalDate tomorrowDate = currDate.plusDays(1);
-
-        // 组装插入的记录
-        StatisticsArticlePVDO articlePVDO = StatisticsArticlePVDO.builder()
-                .pvDate(tomorrowDate) // 明日的文章 pv 访问量
-                .pvCount(0L) // 默认阅读量为 0
-                .createTime(LocalDateTime.now())
-                .updateTime(LocalDateTime.now())
-                .build();
-
-        articlePVMapper.insert(articlePVDO);
-        log.info("==> 结束执行初始化明日 PV 访问量记录定时任务");
+        try {
+            LocalDate tomorrowDate = LocalDate.now().plusDays(1);
+            
+            // 检查记录是否已存在
+            StatisticsArticlePVDO existingRecord = articlePVMapper.selectOne(
+                    Wrappers.<StatisticsArticlePVDO>lambdaQuery().eq(StatisticsArticlePVDO::getPvDate, tomorrowDate)
+            );
+            if (existingRecord != null) {
+                log.info("==> 明日 PV 记录已存在，无需重复创建，date: {}", tomorrowDate);
+                return;
+            }
+            
+            // 预插入次日的 PV 访问记录，初始 PV 计数为 0
+            StatisticsArticlePVDO pvDO = StatisticsArticlePVDO.builder()
+                    .pvDate(tomorrowDate)
+                    .pvCount(0L)
+                    .createTime(LocalDateTime.now())
+                    .updateTime(LocalDateTime.now())
+                    .build();
+            
+            articlePVMapper.insert(pvDO);
+            log.info("==> 初始化明日 PV 访问量记录成功，date: {}, pvCount: {}", tomorrowDate, 0);
+        } catch (Exception e) {
+            log.error("==> 初始化明日 PV 访问量记录失败", e);
+        }
     }
 }
